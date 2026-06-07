@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vlaams Woordenschat A2</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --surface: #fffdf8;
+    --surface2: #f0ebe0;
+    --border: #ddd5c4;
+    --text: #2c2416;
+    --text-muted: #7a6e5e;
+    --accent: #b05e2a;
+    --green: #2e7d4f;
+    --green-bg: #e8f5ee;
+    --green-border: #a8d5b8;
+    --red: #c0392b;
+    --red-bg: #fdecea;
+    --red-border: #f0b8b2;
+    --yellow: #d4820a;
+    --yellow-bg: #fef6e4;
+    --yellow-border: #f5d58a;
+    --shadow: 0 2px 12px rgba(44,36,22,0.10);
+    --radius: 14px;
+    --card-h: 210px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 22px 32px 0; box-shadow: var(--shadow); }
+  header h1 { font-family: 'Playfair Display', serif; font-size: 1.9rem; color: var(--accent); letter-spacing: -0.5px; margin-bottom: 4px; }
+  header p { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 18px; }
+
+  .tabs { display: flex; gap: 4px; }
+  .tab-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 0.92rem; font-weight: 500;
+    padding: 10px 22px; border: 1px solid transparent; border-bottom: none;
+    background: transparent; color: var(--text-muted);
+    border-radius: var(--radius) var(--radius) 0 0;
+    cursor: pointer; transition: all 0.2s; position: relative; bottom: -1px;
+  }
+  .tab-btn:hover { background: var(--surface2); color: var(--text); }
+  .tab-btn.active { background: var(--bg); color: var(--accent); font-weight: 700; border-color: var(--border); border-bottom-color: var(--bg); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .main { max-width: 960px; margin: 0 auto; padding: 32px 20px 60px; }
+
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    margin-bottom: 24px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px;
+  }
+  .dir-btns { display: flex; gap: 6px; }
+  .dir-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500;
+    padding: 7px 16px; border-radius: 8px; border: 1.5px solid var(--border);
+    background: var(--surface2); color: var(--text); cursor: pointer; transition: all 0.18s;
+  }
+  .dir-btn.active, .dir-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .spacer { flex: 1; }
+
+  .filter-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 500;
+    padding: 7px 14px; border-radius: 8px; border: 1.5px solid var(--yellow-border);
+    background: var(--yellow-bg); color: var(--yellow); cursor: pointer; transition: all 0.18s;
+  }
+  .filter-btn.active { background: var(--yellow); color: #fff; border-color: var(--yellow); }
+
+  .reset-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 500;
+    padding: 7px 14px; border-radius: 8px; border: 1.5px solid var(--border);
+    background: var(--surface2); color: var(--text-muted); cursor: pointer; transition: all 0.18s;
+  }
+  .reset-btn:hover { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+
+  .score-bar {
+    display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 20px; padding: 10px 18px;
+    background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border);
+    font-size: 0.88rem; color: var(--text-muted);
+  }
+  .score-bar span { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+  .score-bar .sc-correct { color: var(--green); }
+  .score-bar .sc-wrong { color: var(--red); }
+  .score-bar .sc-learn { color: var(--yellow); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+
+  .card-wrap { perspective: 900px; }
+  .card {
+    position: relative; height: var(--card-h); cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(.4,0,.2,1);
+    border-radius: var(--radius);
+  }
+  .card.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute; inset: 0; border-radius: var(--radius);
+    backface-visibility: hidden; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 18px 16px 14px;
+    border: 1.5px solid var(--border); background: var(--surface);
+    box-shadow: var(--shadow); transition: border-color 0.2s, background 0.2s; text-align: center;
+  }
+  .card-face.back { transform: rotateY(180deg); }
+
+  .card.flipped.correct .card-face { border-color: var(--green-border); background: var(--green-bg); }
+  .card.flipped.incorrect .card-face { border-color: var(--red-border); background: var(--red-bg); }
+
+  .card-label { font-size: 0.72rem; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+  .card-word { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--text); line-height: 1.3; }
+  .card-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; }
+  .card-hint { font-size: 0.75rem; color: var(--accent); margin-top: 8px; font-style: italic; }
+  .card-face.sentence-card .card-word { font-size: 1rem; font-family: 'DM Sans', sans-serif; font-weight: 500; font-style: italic; }
+
+  .learn-badge {
+    position: absolute; top: 8px; right: 10px;
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 20px; border: 1.5px solid var(--yellow-border);
+    background: var(--yellow-bg); color: var(--yellow); z-index: 2; cursor: pointer; transition: all 0.15s;
+  }
+  .learn-badge:hover, .learn-badge.marked { background: var(--yellow); color: #fff; border-color: var(--yellow); }
+
+  .card-input-area { margin-top: 10px; width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+  .card-input {
+    width: 100%; padding: 7px 10px; border-radius: 7px; border: 1.5px solid var(--border);
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+    background: var(--bg); color: var(--text); outline: none; transition: border-color 0.15s;
+  }
+  .card-input:focus { border-color: var(--accent); }
+  .card-input.ok { border-color: var(--green); background: var(--green-bg); }
+  .card-input.bad { border-color: var(--red); background: var(--red-bg); }
+
+  .check-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 0.8rem; font-weight: 600;
+    padding: 6px 14px; border-radius: 7px; border: none;
+    background: var(--accent); color: #fff; cursor: pointer; transition: opacity 0.15s; align-self: flex-end;
+  }
+  .check-btn:hover { opacity: 0.88; }
+
+  .feedback-text { font-size: 0.75rem; font-weight: 500; margin-top: 2px; min-height: 14px; }
+  .feedback-text.ok { color: var(--green); }
+  .feedback-text.bad { color: var(--red); }
+
+  .section-label {
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--text-muted); margin: 28px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Vlaams Woordenschat A2</h1>
+  <p>Woordkaarten voor beginners — klik op een kaart om te draaien</p>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('kleding',this)">👗 Kleding</button>
+    <button class="tab-btn" onclick="switchTab('lichaam',this)">🩺 Lichaam &amp; dokter</button>
+    <button class="tab-btn" onclick="switchTab('huis',this)">🏠 Huis &amp; meubels</button>
+  </div>
+</header>
+
+<div class="main">
+
+<!-- KLEDING -->
+<div id="tab-kleding" class="tab-content active">
+  <div class="controls">
+    <div class="dir-btns">
+      <button class="dir-btn active" id="dir-pl-kleding" onclick="setDir('kleding','pl')">🇵🇱 Pools → Vlaams</button>
+      <button class="dir-btn" id="dir-vl-kleding" onclick="setDir('kleding','vl')">🇧🇪 Vlaams → Pools</button>
+    </div>
+    <div class="spacer"></div>
+    <button class="filter-btn" id="filter-kleding" onclick="toggleFilter('kleding')">⭐ Alleen 'te leren'</button>
+    <button class="reset-btn" onclick="resetTab('kleding')">↺ Begin opnieuw</button>
+  </div>
+  <div class="score-bar">
+    <span class="sc-correct"><span class="dot" style="background:var(--green)"></span>Goed: <b id="sc-ok-kleding">0</b></span>
+    <span class="sc-wrong"><span class="dot" style="background:var(--red)"></span>Fout: <b id="sc-bad-kleding">0</b></span>
+    <span class="sc-learn"><span class="dot" style="background:var(--yellow)"></span>Te leren: <b id="sc-learn-kleding">0</b></span>
+  </div>
+  <div id="grid-kleding" class="cards-grid"></div>
+  <div class="section-label">Zinnen</div>
+  <div id="sent-kleding" class="cards-grid"></div>
+</div>
+
+<!-- LICHAAM -->
+<div id="tab-lichaam" class="tab-content">
+  <div class="controls">
+    <div class="dir-btns">
+      <button class="dir-btn active" id="dir-pl-lichaam" onclick="setDir('lichaam','pl')">🇵🇱 Pools → Vlaams</button>
+      <button class="dir-btn" id="dir-vl-lichaam" onclick="setDir('lichaam','vl')">🇧🇪 Vlaams → Pools</button>
+    </div>
+    <div class="spacer"></div>
+    <button class="filter-btn" id="filter-lichaam" onclick="toggleFilter('lichaam')">⭐ Alleen 'te leren'</button>
+    <button class="reset-btn" onclick="resetTab('lichaam')">↺ Begin opnieuw</button>
+  </div>
+  <div class="score-bar">
+    <span class="sc-correct"><span class="dot" style="background:var(--green)"></span>Goed: <b id="sc-ok-lichaam">0</b></span>
+    <span class="sc-wrong"><span class="dot" style="background:var(--red)"></span>Fout: <b id="sc-bad-lichaam">0</b></span>
+    <span class="sc-learn"><span class="dot" style="background:var(--yellow)"></span>Te leren: <b id="sc-learn-lichaam">0</b></span>
+  </div>
+  <div id="grid-lichaam" class="cards-grid"></div>
+  <div class="section-label">Zinnen</div>
+  <div id="sent-lichaam" class="cards-grid"></div>
+</div>
+
+<!-- HUIS -->
+<div id="tab-huis" class="tab-content">
+  <div class="controls">
+    <div class="dir-btns">
+      <button class="dir-btn active" id="dir-pl-huis" onclick="setDir('huis','pl')">🇵🇱 Pools → Vlaams</button>
+      <button class="dir-btn" id="dir-vl-huis" onclick="setDir('huis','vl')">🇧🇪 Vlaams → Pools</button>
+    </div>
+    <div class="spacer"></div>
+    <button class="filter-btn" id="filter-huis" onclick="toggleFilter('huis')">⭐ Alleen 'te leren'</button>
+    <button class="reset-btn" onclick="resetTab('huis')">↺ Begin opnieuw</button>
+  </div>
+  <div class="score-bar">
+    <span class="sc-correct"><span class="dot" style="background:var(--green)"></span>Goed: <b id="sc-ok-huis">0</b></span>
+    <span class="sc-wrong"><span class="dot" style="background:var(--red)"></span>Fout: <b id="sc-bad-huis">0</b></span>
+    <span class="sc-learn"><span class="dot" style="background:var(--yellow)"></span>Te leren: <b id="sc-learn-huis">0</b></span>
+  </div>
+  <div id="grid-huis" class="cards-grid"></div>
+  <div class="section-label">Zinnen</div>
+  <div id="sent-huis" class="cards-grid"></div>
+</div>
+
+</div>
+
+<script>
+// ─── DATA ─────────────────────────────────────────────────────────────────────
+
+const DATA = {
+  kleding: {
+    words: [
+      { vl: "de jas",         vl_pl: "de jassen",        pl: "kurtka / płaszcz" },
+      { vl: "de trui",        vl_pl: "de truien",         pl: "sweter" },
+      { vl: "het hemd",       vl_pl: "de hemden",         pl: "koszula" },
+      { vl: "de broek",       vl_pl: "de broeken",        pl: "spodnie" },
+      { vl: "de rok",         vl_pl: "de rokken",         pl: "spódnica" },
+      { vl: "de jurk",        vl_pl: "de jurken",         pl: "sukienka" },
+      { vl: "de schoen",      vl_pl: "de schoenen",       pl: "but" },
+      { vl: "de sok",         vl_pl: "de sokken",         pl: "skarpeta" },
+      { vl: "de muts",        vl_pl: "de mutsen",         pl: "czapka" },
+      { vl: "de sjaal",       vl_pl: "de sjaals",         pl: "szalik" },
+      { vl: "de handschoen",  vl_pl: "de handschoenen",   pl: "rękawica" },
+      { vl: "de riem",        vl_pl: "de riemen",         pl: "pasek" },
+      { vl: "de das",         vl_pl: "de dassen",         pl: "krawat" },
+      { vl: "de bretellen",   vl_pl: "de bretellen",      pl: "szelki" },
+      { vl: "de laarzen",     vl_pl: "de laarzen",        pl: "kozaki / buty z cholewką" },
+      { vl: "het t-shirt",    vl_pl: "de t-shirts",       pl: "T-shirt" },
+      { vl: "het topje",      vl_pl: "de topjes",         pl: "koszulka" },
+      { vl: "de vest",        vl_pl: "de vesten",         pl: "kamizelka / marynarka" },
+      { vl: "de pyjama",      vl_pl: "de pyjama's",       pl: "piżama" },
+      { vl: "het ondergoed",  vl_pl: "de ondergoederen",  pl: "bielizna" },
+      { vl: "de pet",         vl_pl: "de petten",         pl: "czapka z daszkiem" },
+      { vl: "de beha",        vl_pl: "de beha's",         pl: "biustonosz" },
+      { vl: "het pak",        vl_pl: "de pakken",         pl: "garnitur" },
+    ],
+    sentences: [
+      { vl: "Ik doe mijn schoenen aan.", pl: "Zakładam buty." },
+      { vl: "Hij doet zijn jas uit.",    pl: "On zdejmuje kurtkę." },
+      { vl: "Jullie kleden zich aan.",   pl: "Ubieracie się." },
+      { vl: "Waar is mijn sjaal?",       pl: "Gdzie jest mój szalik?" },
+      { vl: "Ze draagt een mooie jurk.", pl: "Ona nosi ładną sukienkę." },
+    ],
+  },
+  lichaam: {
+    words: [
+      { vl: "het lichaam", vl_pl: "de lichamen",  pl: "ciało" },
+      { vl: "het hoofd",   vl_pl: "de hoofden",   pl: "głowa" },
+      { vl: "de arm",      vl_pl: "de armen",      pl: "ramię" },
+      { vl: "het been",    vl_pl: "de benen",      pl: "noga" },
+      { vl: "de buik",     vl_pl: "de buiken",     pl: "brzuch" },
+      { vl: "het oog",     vl_pl: "de ogen",       pl: "oko" },
+      { vl: "het oor",     vl_pl: "de oren",       pl: "ucho" },
+      { vl: "de neus",     vl_pl: "de neuzen",     pl: "nos" },
+      { vl: "de mond",     vl_pl: "de monden",     pl: "usta" },
+      { vl: "de hand",     vl_pl: "de handen",     pl: "ręka" },
+      { vl: "de vinger",   vl_pl: "de vingers",    pl: "palec" },
+      { vl: "de teen",     vl_pl: "de tenen",      pl: "palec u nogi" },
+    ],
+    sentences: [
+      { vl: "Ik wil een afspraak maken met dokter Miller.", pl: "Chcę umówić się z doktorem Millerem." },
+      { vl: "Ik heb buikpijn.",   pl: "Boli mnie brzuch." },
+      { vl: "Ik heb hoofdpijn.",  pl: "Boli mnie głowa." },
+      { vl: "Mijn arm doet pijn.", pl: "Boli mnie ramię." },
+      { vl: "Hij heeft koorts.",   pl: "On ma gorączkę." },
+    ],
+  },
+  huis: {
+    words: [
+      { vl: "de woonkamer",  vl_pl: "de woonkamers",   pl: "salon" },
+      { vl: "de badkamer",   vl_pl: "de badkamers",    pl: "łazienka" },
+      { vl: "de slaapkamer", vl_pl: "de slaapkamers",  pl: "sypialnia" },
+      { vl: "het toilet",    vl_pl: "de toiletten",    pl: "toaleta" },
+      { vl: "de keuken",     vl_pl: "de keukens",      pl: "kuchnia" },
+      { vl: "de lamp",       vl_pl: "de lampen",       pl: "lampa" },
+      { vl: "de sofa",       vl_pl: "de sofa's",       pl: "sofa" },
+      { vl: "de zetel",      vl_pl: "de zetels",       pl: "fotel / kanapa" },
+      { vl: "de kast",       vl_pl: "de kasten",       pl: "szafa / szafka" },
+      { vl: "het bed",       vl_pl: "de bedden",       pl: "łóżko" },
+      { vl: "de tafel",      vl_pl: "de tafels",       pl: "stół" },
+      { vl: "de stoel",      vl_pl: "de stoelen",      pl: "krzesło" },
+      { vl: "de spiegel",    vl_pl: "de spiegels",     pl: "lustro" },
+      { vl: "het schilderij",vl_pl: "de schilderijen", pl: "obraz" },
+    ],
+    sentences: [
+      { vl: "Er staat een lamp naast de sofa.",      pl: "Obok sofy stoi lampa." },
+      { vl: "Er hangt een schilderij aan de muur.",  pl: "Na ścianie wisi obraz." },
+      { vl: "De keuken is naast de woonkamer.",      pl: "Kuchnia jest obok salonu." },
+      { vl: "Mijn slaapkamer is groot.",             pl: "Moja sypialnia jest duża." },
+      { vl: "Er staat een tafel in de keuken.",      pl: "W kuchni stoi stół." },
+    ],
+  },
+};
+
+// ─── STATE ─────────────────────────────────────────────────────────────────────
+
+const state = {
+  kleding: { dir: 'pl', filter: false, scores: {}, learns: new Set(), checked: new Set() },
+  lichaam: { dir: 'pl', filter: false, scores: {}, learns: new Set(), checked: new Set() },
+  huis:    { dir: 'pl', filter: false, scores: {}, learns: new Set(), checked: new Set() },
+};
+
+// ─── TABS ─────────────────────────────────────────────────────────────────────
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ─── DIRECTION ────────────────────────────────────────────────────────────────
+
+function setDir(tab, dir) {
+  state[tab].dir = dir;
+  document.getElementById('dir-pl-' + tab).classList.toggle('active', dir === 'pl');
+  document.getElementById('dir-vl-' + tab).classList.toggle('active', dir === 'vl');
+  renderTab(tab);
+}
+
+// ─── FILTER ──────────────────────────────────────────────────────────────────
+
+function toggleFilter(tab) {
+  state[tab].filter = !state[tab].filter;
+  document.getElementById('filter-' + tab).classList.toggle('active', state[tab].filter);
+  applyFilter(tab);
+}
+
+function applyFilter(tab) {
+  const showOnly = state[tab].filter;
+  document.querySelectorAll(`#grid-${tab} .card-wrap, #sent-${tab} .card-wrap`).forEach(wrap => {
+    const id = wrap.dataset.id;
+    wrap.classList.toggle('hidden', showOnly && !state[tab].learns.has(id));
+  });
+}
+
+// ─── RESET ───────────────────────────────────────────────────────────────────
+
+function resetTab(tab) {
+  state[tab].scores  = {};
+  state[tab].learns  = new Set();
+  state[tab].checked = new Set();
+  // reset filter button
+  state[tab].filter  = false;
+  document.getElementById('filter-' + tab).classList.remove('active');
+  renderTab(tab);
+}
+
+// ─── SCORE ───────────────────────────────────────────────────────────────────
+
+function updateScore(tab) {
+  let ok = 0, bad = 0;
+  Object.values(state[tab].scores).forEach(v => { if (v === 1) ok++; else if (v === -1) bad++; });
+  document.getElementById('sc-ok-'    + tab).textContent = ok;
+  document.getElementById('sc-bad-'   + tab).textContent = bad;
+  document.getElementById('sc-learn-' + tab).textContent = state[tab].learns.size;
+}
+
+// ─── ANSWER NORMALISATION ────────────────────────────────────────────────────
+// Fold diacritics, punctuation, case, articles, whitespace so students can
+// type without special characters and still be counted correct.
+
+const DIACRITIC_MAP = {
+  'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z',
+  'à':'a','â':'a','ä':'a','á':'a','ã':'a','å':'a',
+  'è':'e','é':'e','ê':'e','ë':'e',
+  'ì':'i','í':'i','î':'i','ï':'i',
+  'ò':'o','ô':'o','ö':'o','õ':'o','ø':'o',
+  'ù':'u','ú':'u','û':'u','ü':'u',
+  'ý':'y','ÿ':'y','ñ':'n','ç':'c','ß':'ss',
+};
+
+function foldDiacritics(s) {
+  // First try built-in Unicode normalisation (works for most Latin diacritics)
+  let r = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  // Then apply manual map for characters that survive NFD (e.g. ł, ø, ß)
+  r = r.split('').map(c => DIACRITIC_MAP[c] || c).join('');
+  return r;
+}
+
+function fold(s) {
+  return foldDiacritics(
+    s.trim().toLowerCase()
+      .replace(/\s+/g, ' ')            // collapse whitespace
+      .replace(/[?!.,;:'"()]/g, '')    // strip punctuation
+  );
+}
+
+// Build all accepted forms for a given item + direction.
+// Returns an array of folded strings — answer is correct if it matches ANY.
+function acceptedForms(item, dir) {
+  const forms = new Set();
+
+  const add = str => {
+    if (!str) return;
+    const base = fold(str);
+    forms.add(base);
+    // without leading article
+    const stripped = base.replace(/^(de|het) /, '');
+    forms.add(stripped);
+    // slash-separated variants individually
+    if (str.includes('/')) {
+      str.split('/').forEach(p => {
+        const t = fold(p);
+        forms.add(t);
+        forms.add(t.replace(/^(de|het) /, ''));
+      });
+    }
+  };
+
+  if (dir === 'pl') {
+    add(item.vl);
+    if (item.vl_pl) add(item.vl_pl);
+  } else {
+    add(item.pl);
+  }
+  return [...forms].filter(Boolean);
+}
+
+function checkCorrect(tab, id, userAnswer) {
+  const raw = userAnswer.trim();
+  if (!raw) return null;
+
+  const data = DATA[tab];
+  const all  = [...data.words, ...data.sentences];
+  const item = all.find(w => makeId(w) === id);
+  if (!item) return false;
+
+  const dir         = state[tab].dir;
+  const ansFolded   = fold(raw);
+  const ansStripped = ansFolded.replace(/^(de|het) /, '');
+
+  const accepted = acceptedForms(item, dir);
+  return accepted.includes(ansFolded) || accepted.includes(ansStripped);
+}
+
+function makeId(item) {
+  return (item.vl || '').replace(/\s/g, '_');
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+
+function renderTab(tab) {
+  renderGrid(tab, 'words',     document.getElementById('grid-' + tab));
+  renderGrid(tab, 'sentences', document.getElementById('sent-'  + tab));
+  updateScore(tab);
+  applyFilter(tab);
+}
+
+function renderGrid(tab, type, container) {
+  container.innerHTML = '';
+  const items = type === 'words' ? DATA[tab].words : DATA[tab].sentences;
+  const dir   = state[tab].dir;
+
+  items.forEach(item => {
+    const id         = makeId(item);
+    const isSentence = type === 'sentences';
+    const hasPl      = !!item.vl_pl;
+
+    // front = question side, back = answer side
+    const front   = dir === 'pl' ? item.pl  : item.vl;
+    const back    = dir === 'pl' ? item.vl  : item.pl;
+    // show plural on back only when direction is pl→vl (so students see the plural form)
+    const backSub = (dir === 'pl' && hasPl) ? `meervoud: ${item.vl_pl}` : null;
+
+    const isLearn = state[tab].learns.has(id);
+    const score   = state[tab].scores[id];
+
+    const wrap = document.createElement('div');
+    wrap.className = 'card-wrap';
+    wrap.dataset.id = id;
+
+    let cardExtra = '';
+    if (score === 1)  cardExtra = 'flipped correct';
+    if (score === -1) cardExtra = 'flipped incorrect';
+
+    wrap.innerHTML = `
+      <div class="card ${cardExtra}" id="card-${tab}-${id}">
+        <div class="card-face front${isSentence ? ' sentence-card' : ''}">
+          <button class="learn-badge${isLearn ? ' marked' : ''}"
+                  onclick="toggleLearn(event,'${tab}','${id}')"
+                  title="Markeer als 'te leren'">⭐ te leren</button>
+          <div class="card-label">${dir === 'pl' ? 'Pools' : 'Vlaams'}</div>
+          <div class="card-word">${escHtml(front)}</div>
+          <div class="card-hint">klik om te draaien</div>
+        </div>
+        <div class="card-face back${isSentence ? ' sentence-card' : ''}">
+          <button class="learn-badge${isLearn ? ' marked' : ''}"
+                  onclick="toggleLearn(event,'${tab}','${id}')"
+                  title="Markeer als 'te leren'">⭐ te leren</button>
+          <div class="card-label">${dir === 'pl' ? 'Vlaams' : 'Pools'}</div>
+          <div class="card-word">${escHtml(back)}</div>
+          ${backSub ? `<div class="card-sub">mv: ${escHtml(item.vl_pl)}</div>` : ''}
+        </div>
+      </div>
+      <div class="card-input-area">
+        <input class="card-input${score === 1 ? ' ok' : score === -1 ? ' bad' : ''}"
+               type="text"
+               id="inp-${tab}-${id}"
+               placeholder="Jouw antwoord (optioneel)…"
+               onkeydown="if(event.key==='Enter') doCheck('${tab}','${id}')">
+        <button class="check-btn" onclick="doCheck('${tab}','${id}')">Controleer</button>
+        <div class="feedback-text${score === 1 ? ' ok' : score === -1 ? ' bad' : ''}"
+             id="fb-${tab}-${id}">
+          ${score === 1 ? '✓ Correct!' : score === -1 ? `✗ Antwoord: ${escHtml(back)}` : ''}
+        </div>
+      </div>
+    `;
+
+    wrap.querySelector('.card').addEventListener('click', function(e) {
+      if (e.target.closest('.learn-badge')) return;
+      this.classList.toggle('flipped');
+    });
+
+    container.appendChild(wrap);
+  });
+}
+
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// ─── CHECK ANSWER ────────────────────────────────────────────────────────────
+
+function doCheck(tab, id) {
+  const inp  = document.getElementById(`inp-${tab}-${id}`);
+  const fb   = document.getElementById(`fb-${tab}-${id}`);
+  const card = document.getElementById(`card-${tab}-${id}`);
+  if (!inp.value.trim()) return;
+
+  const result = checkCorrect(tab, id, inp.value);
+  state[tab].checked.add(id);
+  state[tab].scores[id] = result ? 1 : -1;
+
+  // Auto-mark incorrect as "te leren"
+  if (!result) {
+    state[tab].learns.add(id);
+    // update badges
+    document.querySelectorAll(`[data-id="${id}"] .learn-badge`).forEach(b => b.classList.add('marked'));
+    if (state[tab].filter) applyFilter(tab);
+  }
+
+  inp.className  = 'card-input ' + (result ? 'ok' : 'bad');
+  card.className = 'card flipped ' + (result ? 'correct' : 'incorrect');
+
+  // find correct back answer for feedback
+  const all  = [...DATA[tab].words, ...DATA[tab].sentences];
+  const item = all.find(w => makeId(w) === id);
+  const back = state[tab].dir === 'pl' ? item.vl : item.pl;
+
+  fb.className  = 'feedback-text ' + (result ? 'ok' : 'bad');
+  fb.textContent = result ? '✓ Correct!' : `✗ Antwoord: ${back}`;
+
+  updateScore(tab);
+}
+
+// ─── TOGGLE LEARN ────────────────────────────────────────────────────────────
+
+function toggleLearn(e, tab, id) {
+  e.stopPropagation();
+  const s = state[tab];
+  if (s.learns.has(id)) { s.learns.delete(id); } else { s.learns.add(id); }
+  updateScore(tab);
+  document.querySelectorAll(`[data-id="${id}"] .learn-badge`).forEach(b => {
+    b.classList.toggle('marked', s.learns.has(id));
+  });
+  if (s.filter) applyFilter(tab);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+
+['kleding', 'lichaam', 'huis'].forEach(renderTab);
+</script>
+</body>
+</html>
